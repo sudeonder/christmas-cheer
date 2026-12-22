@@ -1,0 +1,5 @@
+{
+  "name": "christmas-cheer",
+  "owner": { "name": "sudeonder" },
+  "plugins": [{ "name": "christmas-cheer", "source": "./" }]
+}

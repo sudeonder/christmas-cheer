@@ -1,0 +1,10 @@
+{
+  "name": "christmas-cheer",
+  "version": "0.1.0",
+  "description": "Falling snow, pine trees and twinkling lights for Claude Code, with controls for how fast it snows.",
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "author": {
+    "name": "sudeonder"
+  }
+}
