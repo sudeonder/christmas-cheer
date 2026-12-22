@@ -11,17 +11,20 @@ const TOP_LEVEL = LEVELS.length - 1
 const BULBS = ['#e5484d', '#f5b83d', '#3fb27f', '#4a9fe8']
 const SAVED = 'settings'
 const HELP =
-  'Try /snow-faster, /snow-slower, /lights, or /snow with off, gentle, steady, brisk, blizzard, hide or show.'
+  'Try /snow-faster, /snow-slower, /lights, /snow-theme light, /snow-theme dark, or /snow with off, gentle, steady, brisk, blizzard, hide or show.'
 
 const snow = atom({ plugin: 'christmas-cheer', key: 'snow' } as const, DEFAULT_LEVEL)
 const lights = atom({ plugin: 'christmas-cheer', key: 'lights' } as const, true)
+const isLight = atom({ plugin: 'christmas-cheer', key: 'isLight' } as const, false)
 const isBandHidden = atom({ plugin: 'christmas-cheer', key: 'isBandHidden' } as const, false)
 
-// A pine forest at midnight: the look is made for dark mode alone.
-const { theme } = makeColors({
+const ROLES = { accent: '#1f7a4d', danger: '#c0392b', success: '#2e8b57', warning: '#b7821b', pro: '#7d5ba6' }
+
+// A pine forest at midnight.
+const night = makeColors({
   label: 'Christmas cheer',
   only: 'dark',
-  roles: { accent: '#1f7a4d', danger: '#c0392b', success: '#2e8b57', warning: '#b7821b', pro: '#7d5ba6' },
+  roles: ROLES,
   dark: {
     gray: {
       anchors: {
@@ -37,7 +40,27 @@ const { theme } = makeColors({
   },
 })
 
-const LOOK: ThemeSetArgs = { colors: theme, backdrop: { scene: 'snowfall' } }
+// The same forest on a snowy morning.
+const day = makeColors({
+  label: 'Christmas cheer',
+  only: 'light',
+  roles: ROLES,
+  light: {
+    gray: {
+      anchors: {
+        'surface-0': '#e3ecf3',
+        'surface-1': '#edf3f8',
+        'surface-2': '#f7fafc',
+        'text-primary': '#16242c',
+        'text-secondary': '#3b4c56',
+        'text-muted': '#55666f',
+      },
+    },
+  },
+})
+
+const NIGHT_LOOK: ThemeSetArgs = { colors: night.theme, backdrop: { scene: 'snowfall' } }
+const DAY_LOOK: ThemeSetArgs = { colors: day.theme, backdrop: { scene: 'snowfall' } }
 
 const clampLevel = (value: number): number =>
   Math.min(TOP_LEVEL, Math.max(0, Math.round(value)))
@@ -56,13 +79,14 @@ async function save($: EngineInterface): Promise<void> {
     await $.store.set(SAVED, {
       snow: await read($, snow),
       lights: await read($, lights),
+      isLight: await read($, isLight),
     })
   } catch (error) {
     $.ui.log(`christmas-cheer could not save its settings: ${String(error)}`)
   }
 }
 
-type Saved = { snow?: unknown; lights?: unknown } | undefined
+type Saved = { snow?: unknown; lights?: unknown; isLight?: unknown } | undefined
 
 async function load($: EngineInterface): Promise<Saved> {
   try {
@@ -102,6 +126,26 @@ async function switchLights($: EngineInterface, word: string): Promise<string> {
   return lit ? 'Lights on.' : 'Lights off.'
 }
 
+async function applyLook($: EngineInterface): Promise<void> {
+  try {
+    await $.theme.set((await read($, isLight)) ? DAY_LOOK : NIGHT_LOOK)
+  } catch (error) {
+    $.ui.log(`christmas-cheer could not set its look: ${String(error)}`)
+  }
+}
+
+// `light` or `dark` sets the theme; anything else flips it.
+async function switchTheme($: EngineInterface, word: string): Promise<string> {
+  const now = await read($, isLight)
+  const light = word === 'light' || word === 'day' ? true : word === 'dark' || word === 'night' ? false : !now
+  if (light !== now) {
+    await update($, isLight, () => light)
+    await save($)
+    await applyLook($)
+  }
+  return light ? 'Theme: light, a snowy morning.' : 'Theme: dark, a winter night.'
+}
+
 function tick($: EngineInterface): void {
   const { columns, rows, level } = field
   if (columns === 0 || rows === 0 || level === 0) {
@@ -136,6 +180,12 @@ export const register: Register = on => {
       argumentHint: '[on|off]',
     })
 
+    await $.command.register({
+      name: 'snow-theme',
+      description: 'Christmas cheer: switch between the light and the dark theme',
+      argumentHint: '[light|dark]',
+    })
+
     const saved = await load($)
     if (typeof saved?.snow === 'number' && Number.isFinite(saved.snow)) {
       const level = clampLevel(saved.snow)
@@ -146,11 +196,12 @@ export const register: Register = on => {
       await update($, lights, () => lit)
     }
 
-    try {
-      await $.theme.set(LOOK)
-    } catch (error) {
-      $.ui.log(`christmas-cheer could not set its look: ${String(error)}`)
+    if (typeof saved?.isLight === 'boolean') {
+      const light = saved.isLight
+      await update($, isLight, () => light)
     }
+
+    await applyLook($)
 
     // Only a terminal draws the underlay the timer repaints.
     if (e.surface === 'terminal') {
@@ -176,6 +227,8 @@ export const register: Register = on => {
       text = `Snow: ${levelName(await setLevel($, () => named))}.`
     } else if (word === 'lights' || word === 'lights on' || word === 'lights off') {
       text = await switchLights($, word.slice(7))
+    } else if (word === 'light' || word === 'dark') {
+      text = await switchTheme($, word)
     } else if (word === 'hide') {
       await update($, isBandHidden, () => true)
       text = 'Controls hidden. /snow show brings them back.'
@@ -204,6 +257,12 @@ export const register: Register = on => {
     return { text, isTextDisplayOnly: true as const }
   })
 
+  on('command.run', { command: 'snow-theme' }, async ($, e) => {
+    const text = await switchTheme($, e.args.trim().toLowerCase())
+
+    return { text, isTextDisplayOnly: true as const }
+  })
+
   on('command.run', { command: 'lights' }, async ($, e) => {
     const text = await switchLights($, e.args.trim().toLowerCase())
 
@@ -221,10 +280,11 @@ export const register: Register = on => {
     const { Svg } = $.ui.resolve(e)
     const level = clampLevel(await read($, snow))
     const lit = await read($, lights)
+    const light = await read($, isLight)
 
     return (
       <Svg
-        source={scene(level, lit)}
+        source={scene(level, lit, light)}
         alt="Snow falling over pine trees under a string of Christmas lights"
         isInteractive
       />

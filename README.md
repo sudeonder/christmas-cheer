@@ -32,7 +32,7 @@ claude plugin enable christmas-cheer
 
 ## What you get
 
-- **In the desktop and mobile apps:** a dark winter night behind the conversation: pines full of twinkling lights on snowy hills, a girl and a boy holding hands under them, a garland of lights along the top and three layers of drifting snow. The app switches to matching dark colors while the plugin is on.
+- **In the desktop and mobile apps:** a winter night behind the conversation: pines full of twinkling lights on snowy hills, a girl and a boy in pyjamas holding hands under them, a garland of lights along the top and three layers of drifting snow. `/snow-theme light` turns it into a snowy morning. The app's colors switch to match.
 - **In the terminal (fullscreen layout):** snow falls through the blank cells of the window.
 - **Everywhere:** a small row above the prompt with `Slower`, `Faster`, `Lights off` and `Hide` buttons.
 
@@ -43,6 +43,7 @@ claude plugin enable christmas-cheer
 | `/snow` | Shows the current snow and lights settings |
 | `/snow-faster`, `/snow-slower` | One step faster or slower |
 | `/lights`, `/lights on`, `/lights off` | Switches the lights |
+| `/snow-theme light`, `/snow-theme dark` | Switches between a snowy morning and a winter night |
 | `/snow off`, `gentle`, `steady`, `brisk`, `blizzard` | Picks a level by name |
 | `/snow hide`, `/snow show` | Hides or shows the row of buttons |
 

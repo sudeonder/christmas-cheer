@@ -1,5 +1,5 @@
 // The desktop and mobile backdrop: one SVG, animated with CSS alone.
-// A dark winter night: snow falls in three layers, pines full of lights stand
+// A winter night, or a snowy morning in the light theme: snow falls in three layers, pines full of lights stand
 // on snowy hills, a girl and a boy hold hands under them, and a string of
 // lights hangs along the top.
 
@@ -164,30 +164,57 @@ function nightStars(): string {
   return `<g class="night-star">${out}</g>`
 }
 
-// Two little storybook figures, drawn around the girl's feet at (0, 0): flat
-// shapes, dot eyes and a smile. The girl is a brunette with long hair, the boy
-// has wavy hair that almost reaches his shoulders, and they hold hands.
+// Two little storybook figures in pyjamas, drawn around the girl's feet at
+// (0, 0): flat shapes, dot eyes and a smile. The girl is a brunette with long
+// hair and cherries on her pyjamas; the boy has wavy hair that almost reaches
+// his shoulders, round glasses and yellow dots on his. They hold hands.
+const SKIN = '#f4cfae'
+const INK = '#3a2a22'
 const FACE =
-  `<circle cx="0" cy="-96" r="15" fill="#f4cfae"/>` +
-  `<circle cx="-5.5" cy="-96" r="1.8" fill="#3a2a22"/><circle cx="5.5" cy="-96" r="1.8" fill="#3a2a22"/>` +
+  `<circle cx="0" cy="-96" r="15" fill="${SKIN}"/>` +
+  `<circle cx="-5.5" cy="-96" r="1.8" fill="${INK}"/><circle cx="5.5" cy="-96" r="1.8" fill="${INK}"/>` +
   `<circle cx="-9.5" cy="-90.5" r="3" fill="#f29a9a" fill-opacity="0.6"/><circle cx="9.5" cy="-90.5" r="3" fill="#f29a9a" fill-opacity="0.6"/>` +
-  `<path d="M-4 -89.5 Q0 -85.5 4 -89.5" fill="none" stroke="#3a2a22" stroke-width="1.6" stroke-linecap="round"/>`
+  `<path d="M-4 -89.5 Q0 -85.5 4 -89.5" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`
 
-const LEGS =
-  `<rect x="-10" y="-32" width="8" height="28" fill="#27313f"/><rect x="2" y="-32" width="8" height="28" fill="#27313f"/>` +
-  `<rect x="-13" y="-8" width="12" height="8" rx="3" fill="#5a3b2a"/><rect x="1" y="-8" width="12" height="8" rx="3" fill="#5a3b2a"/>`
+const GLASSES =
+  `<g fill="#ffffff" fill-opacity="0.18" stroke="${INK}" stroke-width="1.4">` +
+  `<circle cx="-5.8" cy="-96" r="4.8"/><circle cx="5.8" cy="-96" r="4.8"/></g>` +
+  `<path d="M-1 -96.4 Q0 -97.6 1 -96.4 M-10.6 -96.6 L-14.6 -98 M10.6 -96.6 L14.6 -98" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`
+
+// Pyjamas: a top, two trouser legs and slippers in one cloth.
+function pyjamas(cloth: string, trim: string, slippers: string, hem: number): string {
+  return (
+    `<rect x="-11" y="-36" width="9.5" height="31" fill="${cloth}"/><rect x="1.5" y="-36" width="9.5" height="31" fill="${cloth}"/>` +
+    `<rect x="-11" y="-8" width="9.5" height="3" fill="${trim}"/><rect x="1.5" y="-8" width="9.5" height="3" fill="${trim}"/>` +
+    `<rect x="-13.5" y="-6" width="12.5" height="6" rx="3" fill="${slippers}"/><rect x="1" y="-6" width="12.5" height="6" rx="3" fill="${slippers}"/>` +
+    `<path d="M-13 -79 L13 -79 L${hem} -34 L${-hem} -34 Z" fill="${cloth}"/>` +
+    `<rect x="${-hem}" y="-37" width="${hem * 2}" height="3.5" rx="1.5" fill="${trim}"/>` +
+    `<path d="M-6 -80 L0 -72 L6 -80 Z" fill="${trim}"/>`
+  )
+}
+
+// Where the print goes: across the top, then down each trouser leg.
+const PRINT_SPOTS = [
+  [-7, -72], [7, -70], [0, -63], [-10, -58], [9, -56], [-2, -50], [-12, -45], [6, -44], [13, -47],
+  [-6, -28], [6, -24], [-7, -16], [6, -13],
+]
+
+const CHERRIES = PRINT_SPOTS.map(
+  ([x = 0, y = 0]) =>
+    `<path d="M${n(x - 1.9)} ${n(y + 0.6)} Q${x} ${n(y - 4)} ${n(x + 1.9)} ${n(y + 0.6)}" fill="none" stroke="#2f8a4f" stroke-width="0.8"/>` +
+    `<circle cx="${n(x - 1.9)}" cy="${n(y + 1.6)}" r="1.9" fill="#d81e36"/><circle cx="${n(x + 1.9)}" cy="${n(y + 1.6)}" r="1.9" fill="#d81e36"/>`,
+).join('')
+
+const DOTS = PRINT_SPOTS.map(([x = 0, y = 0]) => `<circle cx="${x}" cy="${y}" r="2.1" fill="#ffd84d"/>`).join('')
 
 const GIRL =
   // long brown hair, down her back
   `<path d="M-17 -100 Q-23 -66 -19 -44 Q-10 -40 0 -42 Q10 -40 19 -44 Q23 -66 17 -100 Z" fill="#7a4a2b"/>` +
-  LEGS +
-  `<path d="M-12 -79 L12 -79 L21 -28 L-21 -28 Z" fill="#d6454d"/>` +
-  `<rect x="-21" y="-33" width="42" height="6" rx="3" fill="#f6f1ea"/>` +
-  `<path d="M-11 -75 L-23 -50" stroke="#d6454d" stroke-width="8" stroke-linecap="round"/>` +
-  `<circle cx="-24" cy="-48" r="5" fill="#f6f1ea"/>` +
-  `<path d="M11 -75 L30 -52" stroke="#d6454d" stroke-width="8" stroke-linecap="round"/>` +
-  `<rect x="-12" y="-84" width="24" height="8" rx="4" fill="#f6f1ea"/>` +
-  `<rect x="4" y="-80" width="7" height="18" rx="3" fill="#f6f1ea"/>` +
+  pyjamas('#fde8ec', '#f29ab0', '#f29ab0', 17) +
+  CHERRIES +
+  `<path d="M-12 -75 L-23 -52" stroke="#fde8ec" stroke-width="8" stroke-linecap="round"/>` +
+  `<circle cx="-24" cy="-49" r="4.6" fill="${SKIN}"/>` +
+  `<path d="M12 -75 L29 -53" stroke="#fde8ec" stroke-width="8" stroke-linecap="round"/>` +
   FACE +
   // her fringe, and two locks falling in front of her shoulders
   `<path d="M-15.8 -97 A15.8 15.8 0 0 1 15.8 -97 Q8 -106 0 -104 Q-8 -106 -15.8 -97 Z" fill="#7a4a2b"/>` +
@@ -197,14 +224,13 @@ const GIRL =
 const BOY =
   // wavy hair behind his head, almost to the shoulders
   `<path d="M-17 -102 Q-23 -95 -19 -90 Q-24 -85 -19 -81 Q-17 -77 -12 -80 L12 -80 Q17 -77 19 -81 Q24 -85 19 -90 Q23 -95 17 -102 Z" fill="#c08a45"/>` +
-  LEGS +
-  `<path d="M-14 -79 L14 -79 L16 -30 L-16 -30 Z" fill="#3f78c2"/>` +
-  `<path d="M-12 -75 L-30 -52" stroke="#3f78c2" stroke-width="8" stroke-linecap="round"/>` +
-  `<path d="M12 -75 L24 -50" stroke="#3f78c2" stroke-width="8" stroke-linecap="round"/>` +
-  `<circle cx="25" cy="-48" r="5" fill="#e9b949"/>` +
-  `<rect x="-12" y="-84" width="24" height="8" rx="4" fill="#e9b949"/>` +
-  `<rect x="-11" y="-80" width="7" height="18" rx="3" fill="#e9b949"/>` +
+  pyjamas('#3b5fa8', '#2b4780', '#e9b949', 15) +
+  DOTS +
+  `<path d="M-12 -75 L-29 -53" stroke="#3b5fa8" stroke-width="8" stroke-linecap="round"/>` +
+  `<path d="M12 -75 L24 -52" stroke="#3b5fa8" stroke-width="8" stroke-linecap="round"/>` +
+  `<circle cx="25" cy="-49" r="4.6" fill="${SKIN}"/>` +
   FACE +
+  GLASSES +
   // the waves on top, and a curl by each cheek
   `<path d="M-16 -97 A16 16 0 0 1 16 -97 Q12 -104 7 -100 Q3 -106 -2 -101 Q-7 -106 -11 -101 Q-14 -102 -16 -97 Z" fill="#c08a45"/>` +
   `<path d="M-16 -99 Q-21 -93 -17 -89 Q-21 -85 -16 -82 Q-12 -84 -14 -89 Q-12 -93 -14 -97 Z" fill="#c08a45"/>` +
@@ -213,16 +239,16 @@ const BOY =
 function children(x: number, y: number, scale: number): string {
   return (
     `<g transform="translate(${x} ${y}) scale(${scale})">` +
-    `<ellipse cx="30" cy="1" rx="52" ry="6" fill="#0a1420" fill-opacity="0.35"/>` +
+    `<ellipse cx="30" cy="1" rx="52" ry="6" fill="#0a1420" fill-opacity="0.25"/>` +
     `<g>${GIRL}</g>` +
     `<g transform="translate(60 0)">${BOY}</g>` +
-    // their joined mittens
-    `<circle cx="30" cy="-51" r="5.5" fill="#f6f1ea"/>` +
+    // their joined hands
+    `<circle cx="30" cy="-51" r="5.2" fill="${SKIN}"/>` +
     `</g>`
   )
 }
 
-const STYLE = `
+const NIGHT = `
 .sky-top{stop-color:#04080e}
 .sky-foot{stop-color:#0d1b29}
 .hill-far{fill:#14263a}
@@ -236,6 +262,25 @@ const STYLE = `
 .wire{fill:none;stroke:#1a2c25;stroke-width:3}
 .socket{fill:#2a4035}
 .night-star{fill:#ffffff;opacity:0.6}
+`
+
+const DAY = `
+.sky-top{stop-color:#c9ddec}
+.sky-foot{stop-color:#edf3f8}
+.hill-far{fill:#dde9f2}
+.hill-near{fill:#ffffff}
+.pine{fill:#2f7d57}
+.pine-2{fill:#286d4c}
+.cap{fill:#ffffff}
+.trunk{fill:#7a5a3c}
+.gold{fill:#f2b632}
+.flake{fill:#ffffff;stroke:#8dafc9;stroke-width:1.2}
+.wire{fill:none;stroke:#47665a;stroke-width:3}
+.socket{fill:#47665a}
+.night-star{opacity:0}
+`
+
+const MOTION = `
 .fall{animation:fall linear infinite}
 .sway{animation:sway ease-in-out infinite alternate}
 .glow{animation:glow ease-in-out infinite alternate}
@@ -250,9 +295,9 @@ const STYLE = `
 
 const built = new Map<string, string>()
 
-/** The whole scene for a snow level (0 to 4) with the lights lit or not. */
-export function scene(level: number, lit: boolean): string {
-  const key = `${level}:${lit}`
+/** The whole scene for a snow level (0 to 4), the lights lit or not, by night or by day. */
+export function scene(level: number, lit: boolean, isLight = false): string {
+  const key = `${level}:${lit}:${isLight}`
   const kept = built.get(key)
   if (kept !== undefined) {
     return kept
@@ -267,7 +312,7 @@ export function scene(level: number, lit: boolean): string {
   const frontTrees = tree(130, 955, 400, front) + tree(1480, 950, 430, front)
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${STYLE}</style>` +
+    `<style>${isLight ? DAY : NIGHT}${MOTION}</style>` +
     `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop class="sky-top" offset="0"/><stop class="sky-foot" offset="1"/></linearGradient></defs>` +
     `<rect width="${W}" height="${H}" fill="url(#sky)"/>` +
     nightStars() +

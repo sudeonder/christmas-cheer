@@ -61,6 +61,21 @@ test('the short commands step the snow and switch the lights', async ($, on) => 
   expect((await $.command.run({ ...RUN, command: 'lights', args: '' })).text).toBe('Lights on.')
 })
 
+test('/snow-theme switches between the light and the dark look', async ($, on) => {
+  const looks: unknown[] = []
+  on('store.set', () => ({ value: undefined }))
+  on('theme.set', (_, e) => {
+    looks.push(e)
+
+    return { value: { isDrawn: true, requestId: 'look' } }
+  })
+
+  expect((await $.command.run({ ...RUN, command: 'snow-theme', args: 'light' })).text).toMatch(/light/)
+  expect((await $.command.run({ ...RUN, command: 'snow-theme', args: 'light' })).text).toMatch(/light/)
+  expect((await $.command.run({ ...RUN, command: 'snow-theme', args: '' })).text).toMatch(/dark/)
+  expect(looks.length).toBe(2)
+})
+
 test('the backdrop is a scene the desktop draws', async ($, on) => {
   const ui = await $.ui.mount({
     plugin: 'christmas-cheer',
